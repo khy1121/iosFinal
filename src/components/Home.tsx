@@ -7,11 +7,19 @@ interface Props {
   onStart: (config: QuizConfig) => void;
   bestScores: Record<string, number>;
   onStudy: () => void;
+  onShortAnswer: () => void;
+  onExam: () => void;
 }
 
 const EXAM_SCOPE = "직접 시험범위";
 
-export default function Home({ onStart, bestScores, onStudy }: Props) {
+export default function Home({
+  onStart,
+  bestScores,
+  onStudy,
+  onShortAnswer,
+  onExam,
+}: Props) {
   const [shuffleQ, setShuffleQ] = useLocalStorage("ios-quiz/shuffleQ", true);
   const [shuffleO, setShuffleO] = useLocalStorage("ios-quiz/shuffleO", true);
 
@@ -72,8 +80,14 @@ export default function Home({ onStart, bestScores, onStudy }: Props) {
           <button className="btn btn-ghost" onClick={onStudy}>
             📖 요약 노트
           </button>
+          <button className="btn btn-ghost" onClick={onShortAnswer}>
+            ✏️ 서술형 연습
+          </button>
+          <button className="btn btn-primary" onClick={onExam}>
+            🎯 실전 풀기
+          </button>
           <button
-            className="btn btn-primary"
+            className="btn btn-ghost"
             onClick={() => start("전체 문제", allQuestions)}
           >
             전체 풀기 ({totalQuestionCount})

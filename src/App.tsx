@@ -5,6 +5,8 @@ import { shuffle, shuffleOptions } from "./utils";
 import Home from "./components/Home";
 import Quiz from "./components/Quiz";
 import Result from "./components/Result";
+import ShortAnswer from "./components/ShortAnswer";
+import ExamMode from "./components/ExamMode";
 import { chapterById } from "./data";
 
 // Study mode pulls in react-markdown + highlight.js — load it on demand.
@@ -77,6 +79,8 @@ export default function App() {
           onStart={startQuiz}
           bestScores={bestScores}
           onStudy={() => setScreen("study")}
+          onShortAnswer={() => setScreen("shortanswer")}
+          onExam={() => setScreen("exam")}
         />
       )}
       {screen === "study" && (
@@ -119,6 +123,12 @@ export default function App() {
             })
           }
         />
+      )}
+      {screen === "shortanswer" && (
+        <ShortAnswer onHome={goHome} />
+      )}
+      {screen === "exam" && (
+        <ExamMode onHome={goHome} />
       )}
     </div>
   );
