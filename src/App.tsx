@@ -7,6 +7,7 @@ import Quiz from "./components/Quiz";
 import Result from "./components/Result";
 import ShortAnswer from "./components/ShortAnswer";
 import ExamMode from "./components/ExamMode";
+import ReviewExam from "./components/ReviewExam";
 import { chapterById } from "./data";
 
 // Study mode pulls in react-markdown + highlight.js — load it on demand.
@@ -81,6 +82,7 @@ export default function App() {
           onStudy={() => setScreen("study")}
           onShortAnswer={() => setScreen("shortanswer")}
           onExam={() => setScreen("exam")}
+          onReview={() => setScreen("review")}
         />
       )}
       {screen === "study" && (
@@ -129,6 +131,9 @@ export default function App() {
       )}
       {screen === "exam" && (
         <ExamMode onHome={goHome} />
+      )}
+      {screen === "review" && (
+        <ReviewExam onHome={goHome} />
       )}
     </div>
   );

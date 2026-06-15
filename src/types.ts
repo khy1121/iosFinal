@@ -22,7 +22,8 @@ export type Screen =
   | "result"
   | "study"
   | "shortanswer"
-  | "exam";
+  | "exam"
+  | "review";
 
 export interface Summary {
   id: string; // "CH09" or guide title
@@ -77,4 +78,40 @@ export interface ExamRecord {
   kind: ExamItem["kind"];
   correct: boolean;       // 전체 정답 여부 (빈칸은 모두 맞아야 true)
   usedHint?: boolean;
+}
+
+// ===== 후기 기반 실전 (시험 후기로 재구성한 코드 위주 실전) =====
+
+// 객관식 개념/코딩 문제 (4지선다, 정답 1개)
+export interface ReviewMcQuestion {
+  id: string;
+  chapter: string;       // "CH09" 등
+  category: "concept" | "coding"; // 개념 / 코딩
+  prompt: string;
+  code?: string;         // 코딩 문제일 때 보여줄 코드 스니펫(선택)
+  options: string[];     // 보기 4개
+  answer: number;        // 0-based 정답 인덱스
+  explanation: string;
+}
+
+// 단답형 "보기 중 고르기" — 공용 키워드 풀에서 보기를 추출.
+// 정답은 키워드(한 단어/식별자)이며, pool에 없으면 자동으로 후보에 추가됨.
+export interface ReviewPickQuestion {
+  id: string;
+  chapter: string;       // "CH09" 등
+  prompt: string;        // 질문
+  code?: string;         // 코드 스니펫(선택, __ 자리 등)
+  answer: string;        // 정답 키워드 (pool 항목과 일치)
+  explanation: string;
+}
+
+// 후기 기반 실전: 통합 항목
+export type ReviewItem =
+  | { kind: "mc"; data: ReviewMcQuestion }
+  | { kind: "pick"; data: ReviewPickQuestion; options: string[] }; // options는 매 생성 시 풀에서 추출
+
+export interface ReviewRecord {
+  itemId: string;
+  kind: ReviewItem["kind"];
+  correct: boolean;
 }

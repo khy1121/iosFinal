@@ -1,7 +1,12 @@
-import type { ExamItem, Question } from "./types";
+import type { ExamItem, Question, ReviewItem } from "./types";
 import { chapters } from "./data";
 import { shortAnswerQuestions } from "./data/shortAnswerData";
 import { shortTextQuestions } from "./data/shortTextData";
+import {
+  reviewKeywordPool,
+  reviewMcQuestions,
+  reviewPickQuestions,
+} from "./data/reviewExamData";
 
 /** Fisher-Yates shuffle (returns a new array). */
 export function shuffle<T>(arr: T[]): T[] {
@@ -85,5 +90,56 @@ export function buildExam(total = 22): ExamItem[] {
 /** 단답형/빈칸 정답 비교 (공백·대소문자 무시) */
 export function matchAnswer(input: string, answer: string): boolean {
   return input.trim().toLowerCase() === answer.trim().toLowerCase();
+}
+
+/**
+ * pick 문제의 보기 풀 생성.
+ * 공용 키워드 풀에서 정답을 제외한 후보를 섞어 (poolSize-1)개를 뽑고,
+ * 정답을 더한 뒤 다시 섞어 반환한다. 정답이 풀에 없어도 항상 포함된다.
+ */
+function buildPickOptions(answer: string, poolSize = 20): string[] {
+  const distractors = shuffle(
+    reviewKeywordPool.filter((k) => k !== answer)
+  ).slice(0, Math.max(0, poolSize - 1));
+  return shuffle([answer, ...distractors]);
+}
+
+/**
+ * 후기 기반 실전 문제 묶음 생성.
+ * 코드 위주: 객관식(4지선다) + 단답형(보기 중 고르기)을 섞어 total개 출제.
+ * 객관식 ~5문제(개념/코딩 혼합), 나머지는 pick(보기 중 고르기).
+ * pick 보기는 매 생성마다 공용 키워드 풀에서 약 20개를 랜덤 추출한다.
+ */
+export function buildReviewExam(total = 22, optionPoolSize = 20): ReviewItem[] {
+  const mcTarget = Math.min(5, total, reviewMcQuestions.length);
+  const pickTarget = total - mcTarget;
+
+  const mcItems: ReviewItem[] = shuffle(reviewMcQuestions)
+    .slice(0, mcTarget)
+    .map((q) => ({
+      kind: "mc" as const,
+      // 보기 순서도 섞되 정답 인덱스를 보존
+      data: shuffleReviewMc(q),
+    }));
+
+  const pickItems: ReviewItem[] = shuffle(reviewPickQuestions)
+    .slice(0, Math.min(pickTarget, reviewPickQuestions.length))
+    .map((q) => ({
+      kind: "pick" as const,
+      data: q,
+      options: buildPickOptions(q.answer, optionPoolSize),
+    }));
+
+  return shuffle([...mcItems, ...pickItems]);
+}
+
+/** ReviewMcQuestion의 보기를 섞되 answer 인덱스를 보존 */
+function shuffleReviewMc<
+  T extends { options: string[]; answer: number }
+>(q: T): T {
+  const indices = shuffle(q.options.map((_, i) => i));
+  const options = indices.map((i) => q.options[i]);
+  const answer = indices.indexOf(q.answer);
+  return { ...q, options, answer };
 }
 

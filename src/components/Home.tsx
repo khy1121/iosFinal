@@ -9,6 +9,7 @@ interface Props {
   onStudy: () => void;
   onShortAnswer: () => void;
   onExam: () => void;
+  onReview: () => void;
 }
 
 const EXAM_SCOPE = "직접 시험범위";
@@ -19,6 +20,7 @@ export default function Home({
   onStudy,
   onShortAnswer,
   onExam,
+  onReview,
 }: Props) {
   const [shuffleQ, setShuffleQ] = useLocalStorage("ios-quiz/shuffleQ", true);
   const [shuffleO, setShuffleO] = useLocalStorage("ios-quiz/shuffleO", true);
@@ -85,6 +87,9 @@ export default function Home({
           </button>
           <button className="btn btn-primary" onClick={onExam}>
             🎯 실전 풀기
+          </button>
+          <button className="btn btn-primary" onClick={onReview}>
+            📋 후기 기반 실전
           </button>
           <button
             className="btn btn-ghost"
